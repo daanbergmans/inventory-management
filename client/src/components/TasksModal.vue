@@ -388,7 +388,7 @@ label {
 .task-input:focus,
 .task-select:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--color-primary);
 }
 
 .task-select {
@@ -398,7 +398,8 @@ label {
 
 .task-add-btn {
   padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  /* Flat primary blue, matching the global .btn-primary */
+  background: var(--color-primary);
   color: white;
   border: none;
   border-radius: 8px;
@@ -410,7 +411,7 @@ label {
 }
 
 .task-add-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+  background: #1d4ed8;
 }
 
 .task-add-btn:disabled {
@@ -486,7 +487,7 @@ label {
   width: 20px;
   height: 20px;
   cursor: pointer;
-  accent-color: #667eea;
+  accent-color: var(--color-primary);
   flex-shrink: 0;
 }
 
