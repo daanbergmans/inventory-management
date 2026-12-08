@@ -120,14 +120,17 @@ const handleLogout = () => {
   position: relative;
 }
 
+/* Full-width row inside the sidebar footer */
 .profile-button {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  padding: 0.5rem 0.875rem;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: left;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
@@ -153,6 +156,11 @@ const handleLogout = () => {
 }
 
 .profile-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: #0f172a;
@@ -167,16 +175,19 @@ const handleLogout = () => {
   transform: rotate(180deg);
 }
 
+/* The menu lives in the sidebar footer at the bottom of the viewport, so it must open
+   upward; opening downward would be clipped. Spans the footer width. */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  top: auto;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 280px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 

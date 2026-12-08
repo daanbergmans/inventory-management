@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture - Factory Inventory Management</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --panel: #f8fafc;
+    --accent: #3b82f6;
+    --green: #16a34a;
+    --yellow: #ca8a04;
+    --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    line-height: 1.55;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; }
+  header h1 { font-size: 2rem; margin: 0 0 8px; }
+  header p { margin: 0; color: var(--muted); }
+  section { margin-top: 48px; }
+  h2 { font-size: 1.25rem; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 1rem; margin: 0 0 8px; }
+
+  /* System diagram */
+  .diagram { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: stretch; gap: 0; }
+  .node {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .node h3 { color: var(--ink); }
+  .node .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .node ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+  .arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); font-size: 0.8rem; text-align: center; }
+  .arrow::before { content: ""; display: block; width: 100%; border-top: 2px solid var(--muted); margin-bottom: 4px; }
+  .arrow span { background: #fff; padding: 0 4px; }
+  .browser-note { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel); font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85em; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; }
+
+  /* Data flow steps */
+  .flow { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  .flow li {
+    counter-increment: step;
+    position: relative;
+    padding: 12px 16px 12px 56px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .flow li::before {
+    content: counter(step);
+    position: absolute; left: 16px; top: 12px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--ink); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 600;
+  }
+  .flow strong { display: block; margin-bottom: 2px; }
+  .flow span { color: var(--muted); font-size: 0.9rem; }
+
+  /* Status badges */
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .badge.ok { background: #dcfce7; color: var(--green); }
+  .badge.warn { background: #fef9c3; color: var(--yellow); }
+  .badge.bad { background: #fee2e2; color: var(--red); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .card ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+
+  footer { margin-top: 56px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+
+  @media (max-width: 760px) {
+    .diagram { grid-template-columns: 1fr; }
+    .arrow { height: 40px; }
+    .arrow::before { width: 2px; height: 100%; border-top: none; border-left: 2px solid var(--muted); margin: 0 auto 4px; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <h1>Factory Inventory Management</h1>
+    <p>System architecture, technology stack and data flow. Full-stack demo with a Vue 3 frontend, a FastAPI backend and in-memory mock data.</p>
+  </header>
+
+  <section>
+    <h2>System Architecture</h2>
+    <div class="diagram">
+      <div class="node">
+        <h3>Browser</h3>
+        <div class="sub">Vue 3 SPA, port 3000</div>
+        <ul>
+          <li>Vue Router (history mode)</li>
+          <li>Views per page</li>
+          <li>Shared composables</li>
+        </ul>
+      </div>
+      <div class="arrow"><span>HTTP/JSON<br>axios</span></div>
+      <div class="node">
+        <h3>API Server</h3>
+        <div class="sub">FastAPI + Uvicorn, port 8001</div>
+        <ul>
+          <li>REST endpoints under <code>/api</code></li>
+          <li>Pydantic response models</li>
+          <li>CORS open to all origins</li>
+        </ul>
+      </div>
+      <div class="arrow"><span>import at<br>startup</span></div>
+      <div class="node">
+        <h3>Data</h3>
+        <div class="sub">JSON files in <code>server/data/</code></div>
+        <ul>
+          <li>Loaded by <code>mock_data.py</code></li>
+          <li>Held in memory</li>
+          <li>Resets on restart</li>
+        </ul>
+      </div>
+    </div>
+    <p class="browser-note">No database and no authentication. The logged-in user shown in the UI is hardcoded in the client.</p>
+  </section>
+
+  <section>
+    <h2>Technology Stack</h2>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Version / Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Frontend framework</td><td>Vue 3 (Composition API)</td><td>vue ^3.4.21</td></tr>
+        <tr><td>Routing</td><td>Vue Router</td><td>vue-router ^4.3.0</td></tr>
+        <tr><td>HTTP client</td><td>Axios</td><td>axios ^1.6.7, wrapped in <code>client/src/api.js</code></td></tr>
+        <tr><td>Build tool</td><td>Vite</td><td>vite ^8.0.0, dev server on port 3000</td></tr>
+        <tr><td>Backend framework</td><td>FastAPI</td><td>fastapi &gt;=0.110.0, served by Uvicorn</td></tr>
+        <tr><td>Validation</td><td>Pydantic</td><td>pydantic &gt;=2.5.0, response models in <code>main.py</code></td></tr>
+        <tr><td>Python</td><td>CPython with uv</td><td>requires Python &gt;=3.11, managed by uv</td></tr>
+        <tr><td>Testing</td><td>pytest, FastAPI TestClient</td><td><code>tests/backend/</code></td></tr>
+        <tr><td>Charts</td><td>Custom SVG and CSS Grid</td><td>No charting library</td></tr>
+        <tr><td>Data</td><td>JSON files</td><td>No database</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Frontend Structure</h2>
+    <div class="two-col">
+      <div class="card">
+        <h3>Pages (routes)</h3>
+        <ul>
+          <li><code>/</code> Dashboard</li>
+          <li><code>/inventory</code> Inventory</li>
+          <li><code>/orders</code> Orders</li>
+          <li><code>/demand</code> Demand</li>
+          <li><code>/spending</code> Spending</li>
+          <li><code>/reports</code> Reports</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Supporting code</h3>
+        <ul>
+          <li><code>App.vue</code>: shell, navigation, profile menu, tasks</li>
+          <li><code>components/</code>: detail modals, filter bar, language switcher</li>
+          <li><code>composables/</code>: filters, i18n (en and ja), mock auth</li>
+          <li><code>api.js</code>: single place for all API calls</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Data Flow</h2>
+    <ol class="flow">
+      <li><strong>User changes a filter</strong><span>Time period, warehouse, category or order status is set in the filter bar (shared state in <code>useFilters.js</code>).</span></li>
+      <li><strong>View requests data</strong><span>The page calls a method in <code>api.js</code>, which builds query params and skips any value of <code>all</code>.</span></li>
+      <li><strong>FastAPI receives the request</strong><span>The endpoint in <code>server/main.py</code> reads the optional query parameters.</span></li>
+      <li><strong>In-memory filtering</strong><span>Helpers such as <code>filter_by_month</code> and <code>apply_filters</code> filter copies of the data loaded at startup.</span></li>
+      <li><strong>Response validation</strong><span>Results are checked against a Pydantic response model and returned as JSON.</span></li>
+      <li><strong>Vue state update</strong><span>Raw data goes into <code>ref</code>s. Derived values such as totals and chart series are <code>computed</code> properties, so the UI re-renders when filters change.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>API Endpoints</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Path</th><th>Filters</th><th>Used by</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>GET</code></td><td><code>/api/inventory</code></td><td>warehouse, category</td><td>Inventory</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/inventory/{item_id}</code></td><td>none</td><td>No client caller found</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/orders</code></td><td>warehouse, category, status, month</td><td>Orders, Dashboard, Spending</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/orders/{order_id}</code></td><td>none</td><td>No client caller found</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/demand</code></td><td>none</td><td>Demand</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/backlog</code></td><td>none</td><td>Dashboard, Backlog view</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/dashboard/summary</code></td><td>all four</td><td>Dashboard</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/spending/summary</code>, <code>/monthly</code>, <code>/categories</code>, <code>/transactions</code></td><td>none</td><td>Spending</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/reports/quarterly</code>, <code>/monthly-trends</code></td><td>none</td><td>Reports</td></tr>      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Mock Data Files</h2>
+    <table>
+      <thead>
+        <tr><th>File</th><th>Loaded as</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>inventory.json</code></td><td>inventory items (warehouse, category, quantity, reorder point)</td></tr>
+        <tr><td><code>orders.json</code></td><td>orders (status, order date, value)</td></tr>
+        <tr><td><code>demand_forecasts.json</code></td><td>demand forecasts with trend</td></tr>
+        <tr><td><code>backlog_items.json</code></td><td>backlog items with days delayed and priority</td></tr>
+        <tr><td><code>spending.json</code></td><td>spending summary, monthly and category breakdowns</td></tr>
+        <tr><td><code>transactions.json</code></td><td>recent transactions</td></tr>
+        <tr><td><code>purchase_orders.json</code></td><td>purchase orders</td></tr>
+      </tbody>
+    </table>
+    <p class="browser-note">Data is loaded once at startup. Edit the JSON files and restart the backend to see changes.</p>
+  </section>
+
+  <section>
+    <h2>Known Gaps</h2>
+    <table>
+      <thead>
+        <tr><th>Area</th><th>Status</th><th>Detail</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Tasks API</td><td><span class="badge bad">Missing</span></td><td><code>App.vue</code> calls <code>/api/tasks</code> (GET, POST, PATCH, DELETE). The server has no such routes and returns 404.</td></tr>
+        <tr><td>Purchase orders API</td><td><span class="badge bad">Missing</span></td><td><code>api.js</code> defines calls to <code>/api/purchase-orders</code>. No server route exists, so the calls return 404.</td></tr>
+        <tr><td>Authentication</td><td><span class="badge warn">Mock only</span></td><td>The user profile is hardcoded in <code>useAuth.js</code>. The API has no auth.</td></tr>
+        <tr><td>CORS</td><td><span class="badge warn">Open</span></td><td>All origins are allowed. This is fine for local development only.</td></tr>
+        <tr><td>Persistence</td><td><span class="badge warn">None</span></td><td>Data lives in memory. Changes made through the API are lost on restart.</td></tr>
+        <tr><td>Backlog view</td><td><span class="badge warn">Unrouted</span></td><td><code>views/Backlog.vue</code> has no entry in the router in <code>main.js</code>, so no page links to it directly.</td></tr>
+        <tr><td>Platform scripts</td><td><span class="badge ok">Covered</span></td><td><code>scripts/start.sh</code> is macOS and Linux only. Windows uses the manual commands in the README.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    Generated from the repository source. Ports: frontend 3000, backend 8001. API docs at <code>http://localhost:8001/docs</code>.
+  </footer>
+
+</main>
+</body>
+</html>
